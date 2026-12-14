@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green Calculator</title>
+<meta name="claude:search" content="Жарық пен суға арналған коммуналдық шығындардың мобильді калькуляторы, қазақ тіліндегі нұсқа: түбіртектегі сандарды, тұрғындар санын және плита түрін енгізіп, тұтыну аймағын (жасыл, сары, қызыл), теңгедегі соманы және үнемдеу мүмкіндігін көресіз. Бұрынғы түбіртекпен салыстыруға, CO₂ шығарындысын көруге және есептеулерді Excel есебіне сақтауға болады.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e6eee2,#101914);--card:light-dark(#f2f6ee,#17231c);--well:light-dark(#e9f0e5,#1d2b23);--ink:light-dark(#24332b,#e3ece5);--mute:light-dark(#5b6c62,#9aaca1);
+--line:light-dark(#cbd9cb,#2b3c32);--deep:light-dark(#2f6b4f,#1f4535);--on:#f2f6ee;--acc:light-dark(#2f6b4f,#7cc39c);--honey:#f2c14e;
+--g:#4f9a6e;--y:#f2c14e;--r:#e07a6a;--gs:light-dark(#d9ecdc,#183526);--ys:light-dark(#f9edc6,#3a3015);--rs:light-dark(#f7ddd6,#3d2019)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--honey);color:#24332b}
+header{background:var(--deep);color:var(--on);padding:28px max(16px,env(safe-area-inset-left,0px)) 80px;position:relative}
+header::after{content:"";position:absolute;left:12px;right:12px;bottom:52px;border-bottom:2px dashed var(--honey);opacity:.85}
+header div{max-width:528px;margin:0 auto}main{max-width:560px;margin:0 auto}
+h1{font-size:36px;line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.top{display:flex;justify-content:flex-end;margin:-10px 0 8px}
+.lang{color:var(--on);font-size:14px;font-weight:600;text-decoration:none;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;border:1.5px solid #f2f6ee66;border-radius:99px}
+.lang:hover{background:#f2f6ee1f}
+header p{margin:0;color:light-dark(#d3e6d9,#b9d3c3);font-size:15px;max-width:40ch}
+main{padding:0 16px 48px;margin-top:-40px;position:relative}
+section,details{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+h2{font-size:20px;margin:0 0 16px;line-height:1.2;font-weight:700}
+h3{font-size:17px;margin:0;font-weight:700}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px;font-weight:600}
+.f{margin-bottom:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+input[type=number],input[type=text],input[type=date]{width:100%;font:inherit;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--well);color:var(--ink);min-height:50px;caret-color:var(--acc);transition:border-color .15s}
+input[type=text],input[type=date]{font-size:17px;font-weight:500}
+input:hover{border-color:light-dark(#a9bfab,#3d5546)}
+input:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px light-dark(#2f6b4f33,#7cc39c40)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.u{font-size:13px;color:var(--mute);margin-top:4px}
+.step{display:flex;align-items:center;gap:8px;background:var(--well);border:1.5px solid var(--line);border-radius:12px;padding:3px;justify-content:space-between}
+.step button{width:44px;height:44px;border-radius:9px;font-size:22px;padding:0;border:0;background:var(--card)}
+.step output{font-size:22px;font-weight:700;min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+button{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--well);color:var(--ink);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+button:hover{border-color:light-dark(#a9bfab,#3d5546)}
+button:active{transform:scale(.98)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--well);border:1.5px solid var(--line);padding:3px;border-radius:13px}
+.seg button{border:0;background:transparent;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--deep);color:var(--on)}
+.main{position:sticky;bottom:12px;width:100%;background:var(--deep);color:var(--on);border:0;font-size:18px;font-weight:700;min-height:56px;border-radius:14px;box-shadow:0 0 0 3px var(--card),0 0 0 4.5px var(--deep),0 8px 20px light-dark(#2f6b4f40,#0008)}
+.main:hover{background:light-dark(#285d44,#24503e)}
+.link{border:0;background:none;color:var(--acc);padding:8px 0;min-height:44px}
+#old{border-top:2px dashed var(--line);padding-top:16px;margin-top:4px}
+#hint{display:none;background:var(--ys);border:1.5px solid light-dark(#e8d18a,#5a4a1f);color:var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:600}
+#res.stale>*:not(#hint){opacity:.35;filter:grayscale(.6)}
+#res.stale #hint{display:block}
+.big{font-size:44px;font-weight:800;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sub{color:var(--mute);font-size:15px}
+.save{background:var(--deep);color:var(--on);border-color:var(--deep);position:relative}
+.save::after{content:"";position:absolute;inset:7px;border:1.5px dashed #f2c14e88;border-radius:12px;pointer-events:none}
+.save .sub{color:light-dark(#d3e6d9,#b9d3c3)}
+.save.worse{background:light-dark(#9a4a3d,#5a2a22);border-color:light-dark(#9a4a3d,#5a2a22)}
+.cmp{display:grid;gap:16px;margin-top:18px}
+.bars{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.bar{height:14px;border-radius:7px;background:#ffffff26}
+.bar i{display:block;height:100%;border-radius:7px;background:var(--honey)}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:14px;font-weight:700}
+.z-g{background:var(--gs);color:light-dark(#2c6b47,#8fd6ab)}.z-y{background:var(--ys);color:light-dark(#80600f,#f3cf6b)}.z-r{background:var(--rs);color:light-dark(#9a3f31,#f2a193)}
+.st{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:0 0 0 3px var(--card),0 0 0 4.5px currentColor}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:8px}
+.sum>div{background:var(--well);border-radius:12px;padding:12px 14px}
+.sum b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.res{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.scale{position:relative;height:24px;display:flex;gap:3px;margin:24px 0 6px}
+.scale span{height:100%;opacity:.38;position:relative}
+.scale span.on{opacity:1}
+.scale span::after{content:"";position:absolute;inset:4px 5px;border:1.5px dashed #ffffffb0;border-radius:6px}
+.scale span:first-child{border-radius:12px 4px 4px 12px}.scale span:nth-child(3){border-radius:4px 12px 12px 4px}
+.mk{position:absolute;top:-11px;width:0;height:0;border:9px solid transparent;border-top:12px solid var(--ink);transform:translateX(-9px)}
+.ticks{position:relative;height:18px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.kv{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.kv .sub{font-weight:400}
+.tip{background:var(--well);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px}
+summary{font-weight:700;font-size:17px;cursor:pointer;min-height:28px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-4px 4px 0 12px;transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+details[open] summary{margin-bottom:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.hist{list-style:none;padding:0;margin:12px 0}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hist button{min-height:36px;padding:4px 10px;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute)}
+a{color:var(--acc);text-underline-offset:3px}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 32px}
+@media(prefers-reduced-motion:no-preference){#res>*{transition:opacity .2s}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div>
+<nav class="top"><a class="lang" href="index.html" hreflang="ru" lang="ru">Русский</a></nav>
+<h1>Green Calculator</h1>
+<p>Түбіртек бойынша жарық пен суға кететін шығынды есептеп, қай жерде үнемдеуге болатынын біліңіз.</p>
+</div></header>
+
+<main>
+<section aria-labelledby="h-in">
+<h2 id="h-in">Сіздің түбіртегіңіз</h2>
+<div class="row">
+<div class="f"><label for="e">Жарық</label><input id="e" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·сағ</div></div>
+<div class="f"><label for="w">Су</label><input id="w" type="number" inputmode="decimal" min="0" step="any"><div class="u">м³, суық + ыстық</div></div>
+</div>
+<div class="row">
+<div class="f"><label for="d">Кезең</label><input id="d" type="number" inputmode="numeric" min="1" step="1"><div class="u">күн</div></div>
+<div class="f"><label id="l-n">Үйде тұрады</label><div class="step" role="group" aria-labelledby="l-n"><button id="nm" type="button" aria-label="Азайту">−</button><output id="n" aria-live="polite">3</output><button id="np" type="button" aria-label="Көбейту">+</button></div><div class="u">адам</div></div>
+</div>
+<div class="f"><label id="l-s">Плита</label><div class="seg" role="group" aria-labelledby="l-s"><button id="s-el" type="button">Электр</button><button id="s-gas" type="button">Газ</button></div></div>
+
+<button id="toggleOld" class="link" type="button" aria-expanded="false">+ Ескі түбіртекті енгізу</button>
+<div id="old" hidden>
+<div class="row">
+<div class="f"><label for="oe">Жарық, бұрын</label><input id="oe" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·сағ</div></div>
+<div class="f"><label for="ow">Су, бұрын</label><input id="ow" type="number" inputmode="decimal" min="0" step="any"><div class="u">м³</div></div>
+</div>
+<div class="f" style="max-width:50%"><label for="od">Кезең, бұрын</label><input id="od" type="number" inputmode="numeric" min="1" step="1"><div class="u">күн</div></div>
+<p id="memNote" class="note" hidden>Сақталған түбіртек қойылды.</p>
+</div>
+<p id="err" class="note" style="color:var(--r)" role="alert"></p>
+<button id="calc" class="main" type="button">Есептеу</button>
+</section>
+
+<div id="res" aria-live="polite"><div id="hint">Сандар өзгерді. «Есептеу» батырмасын қайта басыңыз.</div><div id="out"></div></div>
+
+<details id="dt-how"><summary>Сома қалай есептелді</summary><div id="how"><p class="note">Есептегеннен кейін шығады.</p></div></details>
+
+<details id="dt-rep"><summary>Есепке сақтау</summary>
+<div class="f"><label for="fio">Аты-жөні</label><input id="fio" type="text" autocomplete="name"></div>
+<div class="f"><label for="dt">Күні</label><input id="dt" type="date"></div>
+<div class="btns"><button id="saveRep" type="button">Есептеуді сақтау</button><button id="copyRep" type="button">Тізімді көшіру</button><button id="dlRep" type="button" hidden>Есепті жүктеу (Excel)</button></div>
+<p id="repMsg" class="note" aria-live="polite"></p>
+<ul id="hist" class="hist"></ul>
+</details>
+
+<details id="dt-norm"><summary>Нормалар мен тарифтер</summary>
+<div class="f"><label id="l-ws">Су шектері, бір адамға тәулігіне литр</label><div class="seg" role="group" aria-labelledby="l-ws"><button id="ws1" type="button">100 / 170</button><button id="ws2" type="button">200 / 300</button></div></div>
+<div class="scroll"><table>
+<thead><tr><th>Ресурс</th><th class="n">Жасыл</th><th class="n">Сары</th><th class="n">Қызыл</th></tr></thead>
+<tbody id="normT"></tbody></table></div>
+<h3 style="margin:16px 0 6px">Шектер қайдан алынды</h3>
+<ul style="margin:0 0 12px;padding-left:20px;font-size:15px">
+<li style="margin-bottom:8px"><b>Жарық, 110 / 180 және 90 / 150 кВт·сағ.</b> Бұл «Павлодарэнергосбыт» тарифі сатыларының бір адамға айына ресми шектері (электр плитасы бар және жоқ үйлер үшін). Жасыл аймақ ең арзан 1-сатыға, қызыл аймақ ең қымбат 3-сатыға сәйкес келеді.</li>
+<li style="margin-bottom:8px"><b>Су, 100 л — жасыл аймақтың шегі.</b> БҰҰ бойынша адамға тәулігіне 50–100 л су қажет, 100 л — норманың жоғарғы шегі. Павлодардың бұрынғы тарифінің 1-сатысы да осыны берген: айына 3 м³ = 3000 л ÷ 30 = тәулігіне 100 л.</li>
+<li style="margin-bottom:8px"><b>Су, 170 л — қызыл аймақтың шегі.</b> Павлодардың бұрынғы тарифінің 2-сатысы: айына 5 м³ = 5000 л ÷ 30 ≈ тәулігіне 167 л, 170-ке дейін дөңгелектелген.</li>
+<li><b>Су, 200 / 300 л.</b> Калькулятордың алғашқы нұсқасындағы (Delphi) шектер, салыстыру үшін қалдырылды.</li>
+</ul>
+<p class="note">Қазір су бойынша ресми сатылар жоқ: Павлодарда сатылы тариф 2025 жылғы қыркүйекте жойылды (<a href="https://pavon.kz/post/view/91431">Павлодар-онлайн</a>). Бұрынғы тариф: <a href="https://inbusiness.kz/ru/last/chem-bolshe-tem-dorozhe-novye-tarify-na-voduvvodyat-v-pavlodare">Inbusiness.kz</a>.</p>
+<div class="scroll"><table>
+<thead><tr><th>Тариф (Павлодар, ҚҚС-пен)</th><th class="n">Мөлшерлеме</th></tr></thead>
+<tbody>
+<tr><td>Жарық, 1-саты, электр плитасы бар үй</td><td class="n">23,7568 ₸/кВт·сағ</td></tr>
+<tr><td>Жарық, 1-саты, электр плитасы жоқ үй</td><td class="n">24,3252 ₸/кВт·сағ</td></tr>
+<tr><td>Жарық, 2-саты</td><td class="n">31,61 ₸/кВт·сағ</td></tr>
+<tr><td>Жарық, 3-саты</td><td class="n">39,5215 ₸/кВт·сағ</td></tr>
+<tr><td>Суық су (2026 жылғы қарашадан бастап уақытша тариф)</td><td class="n">111,05 ₸/м³</td></tr>
+<tr><td>Су бұру (2026 жылғы қарашадан бастап уақытша тариф)</td><td class="n">47,20 ₸/м³</td></tr>
+<tr><td>Электр энергиясынан CO₂ шығарындысы</td><td class="n">0,603 кг/кВт·сағ</td></tr>
+</tbody></table></div>
+<p class="note">Жарық тарифтері 2026 жылғы 1 қазаннан бастап қолданылады. Тарифтер жылына бірнеше рет өзгереді, оларды жаңартып отыру керек. Дереккөздер: <a href="https://pavlodarenergo.kz/ru/pavlodarenergosbyt/tarifs.html">Павлодарэнергосбыт</a>, <a href="https://informburo.kz/stati/kommunalka-podorozala-na-142-za-god-skolko-teperplatiat-kazaxstancy">Informburo</a>, <a href="https://www.un.org/en/node/119109">БҰҰ</a>, <a href="https://www.lowcarbonpower.org/region/Kazakhstan">Low-Carbon Power</a>.</p>
+</details>
+</main>
+<footer>Барлық деректер тек осы телефонда қалады, серверге ештеңе жіберілмейді.</footer>
+
+<script>
+{
+const T={e1el:23.7568,e1gas:24.3252,e2:31.61,e3:39.5215,w:111.05,sew:47.20},WP=T.w+T.sew,CO2=0.603;
+const LTH={el:[110,180],gas:[90,150]},WTH={1:[100,170],2:[200,300]};
+const $=id=>document.getElementById(id);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const fm=(x,d=0)=>Number(x).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const ZN={g:'Жасыл аймақ',y:'Сары аймақ',r:'Қызыл аймақ'};
+const ZC={g:'var(--g)',y:'var(--y)',r:'var(--r)'};
+
+let st={e:NaN,w:NaN,d:30,n:1,s:'el',oe:NaN,ow:NaN,od:30,old:false};
+let ws=ls.get('gc_wset',1);
+let last=null,dirty=false;
+
+function zone(v,th){return v<=th[0]?'g':v<=th[1]?'y':'r'}
+function lightCost(E,N,D,s){
+  const th=LTH[s],k=N*D/30,t1=th[0]*k,t2=th[1]*k,p1=s==='el'?T.e1el:T.e1gas;
+  const a=Math.min(E,t1),b=Math.max(0,Math.min(E,t2)-t1),c=Math.max(0,E-t2);
+  return {sum:a*p1+b*T.e2+c*T.e3,parts:[[a,p1,'1-саты'],[b,T.e2,'2-саты'],[c,T.e3,'3-саты']],t1,t2};
+}
+function calc(E,W,N,D,s){
+  const lpp=E/N*30/D,wpp=W*1000/N/D,lth=LTH[s],wth=WTH[ws];
+  const lc=lightCost(E,N,D,s),wc=W*WP;
+  const gE=lc.t1,gW=wth[0]*N*D/1000;
+  const lSave=E>gE?lc.sum-lightCost(gE,N,D,s).sum:0,wSave=W>gW?(W-gW)*WP:0;
+  return {E,W,N,D,s,lpp,wpp,lz:zone(lpp,lth),wz:zone(wpp,wth),lc,wc,total:lc.sum+wc,lSave,wSave,gE,gW,co2:E*CO2,lth,wth};
+}
+
+function scale(v,th,z){
+  const max=th[1]*1.5,p=x=>Math.min(100,x/max*100),on=k=>z===k?' class="on"':'';
+  return `<div class="scale" aria-hidden="true"><span${on('g')} style="width:${p(th[0])}%;background:var(--g)"></span><span${on('y')} style="width:${p(th[1])-p(th[0])}%;background:var(--y)"></span><span${on('r')} style="flex:1;background:var(--r)"></span><i class="mk" style="left:${p(v)}%"></i></div>
+<div class="ticks" aria-hidden="true"><span style="left:${p(th[0])}%">${th[0]}</span><span style="left:${p(th[1])}%">${th[1]}</span></div>`;
+}
+
+function card(kind,r){
+  const L=kind==='l',z=L?r.lz:r.wz,v=L?r.lpp:r.wpp,th=L?r.lth:r.wth;
+  const unit=L?'кВт·сағ, бір адамға айына':'литр, бір адамға тәулігіне';
+  let tip;
+  if(z==='g')tip=L?'Сіз жасыл аймақтасыз: ең арзан саты бойынша төлейсіз. Осы деңгейді сақтаңыз.':'Сіз жасыл аймақтасыз. Осы деңгейді сақтаңыз.';
+  else if(L){const cut=r.E-r.gE;tip=`Жасыл аймаққа өту үшін кезең ішінде шығынды <b>${fm(cut)} кВт·сағ</b> азайтыңыз (${fm(cut/r.E*100)}%). Бұл <b>${fm(r.lSave)} ₸</b> үнемдейді, CO₂ ${fm(cut*CO2)} кг азаяды.`}
+  else{const cut=r.W-r.gW;tip=`Жасыл аймаққа өту үшін кезең ішінде шығынды <b>${fm(cut,1)} м³</b> азайтыңыз (бір адамға тәулігіне ${fm(cut*1000/r.N/r.D)} л). Бұл <b>${fm(r.wSave)} ₸</b> үнемдейді.`}
+  return `<section><div class="res"><h3>${L?'Жарық':'Су'}</h3><span class="pill z-${z}">${ZN[z]}</span></div>
+<div class="kv">${fm(v)} <span class="sub">${unit}</span></div>${scale(v,th,z)}
+<div class="sub">Төлеуге: <b>${fm(L?r.lc.sum:r.wc)} ₸</b>${L?` · CO₂ ${fm(r.co2)} кг`:''}</div>
+<div class="tip">${tip}</div></section>`;
+}
+
+function compare(r,o){
+  const k=30/r.D,ko=30/o.D;
+  const nE=r.E*k,nW=r.W*k,oE=o.E*ko,oW=o.W*ko;
+  const now=lightCost(nE,r.N,30,r.s).sum+nW*WP,was=lightCost(oE,r.N,30,r.s).sum+oW*WP;
+  const diff=was-now,better=diff>=0;
+  const pct=(a,b)=>a>0?(a-b)/a*100:0;
+  const row=(name,a,b,unit,dec,extra)=>{const m=Math.max(a,b)||1,p=pct(a,b);
+    return `<div><div style="display:flex;justify-content:space-between;gap:8px;font-weight:600"><span>${name}</span><span>${p>=0?'−':'+'}${fm(Math.abs(p))}%</span></div>
+<div class="bars"><span>бұрын</span><div class="bar"><i style="width:${a/m*100}%;opacity:.55"></i></div><span>${fm(a,dec)} ${unit}</span>
+<span>қазір</span><div class="bar"><i style="width:${b/m*100}%"></i></div><span>${fm(b,dec)} ${unit}</span></div>
+<div class="sub" style="margin-top:4px">${extra}</div></div>`};
+  const dE=oE-nE,dW=(oW-nW)*1000;
+  return `<section class="save${better?'':' worse'}"><div class="sub">Бұрын / қазір, 30 күнге шаққанда</div>
+<div class="big">${better?'−':'+'}${fm(Math.abs(diff))} ₸</div><div class="sub">${better?'айына үнемделді':'айына көбірек жұмсалды'}: бұрын ${fm(was)} ₸, қазір ${fm(now)} ₸</div>
+<div class="cmp">${row('Жарық',oE,nE,'кВт·сағ',0,dE>=0?`${fm(dE)} кВт·сағ және ${fm(dE*CO2)} кг CO₂ үнемделді`:`${fm(-dE)} кВт·сағ және ${fm(-dE*CO2)} кг CO₂ артық`)}
+${row('Су',oW,nW,'м³',1,dW>=0?`${fm(dW)} литр үнемделді`:`${fm(-dW)} литр артық`)}</div></section>`;
+}
+
+function render(){
+  const r=last.r,zs=[r.lz,r.wz];
+  const worst=zs.includes('r')?'r':zs.includes('y')?'y':'g';
+  const head={g:'Керемет нәтиже',y:'Жақсартуға болады',r:'Үнемдеуге мүмкіндік бар'}[worst];
+  const pot=r.lSave+r.wSave;
+  let h=last.o?compare(r,last.o):'';
+  h+=`<section><div class="st"><span class="dot" style="background:${ZC[worst]}"></span><h2 style="margin:0">${head}</h2></div>
+<div class="sum"><div><span class="sub">${fm(r.D)} күнге төлеуге</span><b>${fm(r.total)} ₸</b></div>
+<div><span class="sub">Үнемдеуге болады</span><b style="color:${pot>0?'var(--acc)':'inherit'}">${pot>0?fm(pot)+' ₸':'0 ₸'}</b></div></div>
+<p class="note" style="margin:10px 0 0">${pot>0?'Осы кезеңде жарық пен су бойынша жасыл аймаққа өтсеңіз, осынша үнемдейсіз.':'Сіз жарық пен су бойынша жасыл аймақтасыз.'}</p>
+<div class="btns" style="margin-top:12px"><button id="remember" type="button">Салыстыру үшін осы түбіртекті есте сақтау</button></div>
+<p id="remMsg" class="note" aria-live="polite"></p></section>`;
+  h+=card('l',r)+card('w',r);
+  $('out').innerHTML=h;
+  $('remember').onclick=()=>{const ok=ls.set('gc_prev',{e:r.E,w:r.W,d:r.D,at:today()});$('remMsg').textContent=ok?'Есте сақталды. Келесі жолы ол «бұрын» ретінде қойылады.':'Сақтау мүмкін болмады: браузер жадқа рұқсат бермейді.'};
+  const p=r.lc.parts.filter(x=>x[0]>0);
+  $('how').innerHTML=`<h3 style="margin-bottom:8px">Жарық</h3><div class="scroll"><table><tbody>
+${p.map(x=>`<tr><td>${x[2]}</td><td class="n">${fm(x[0],1)} × ${fm(x[1],4)}</td><td class="n">${fm(x[0]*x[1])} ₸</td></tr>`).join('')}
+<tr><td><b>Барлығы</b></td><td></td><td class="n"><b>${fm(r.lc.sum)} ₸</b></td></tr></tbody></table></div>
+<p class="note">Отбасының ${fm(r.D)} күнге шектері: ${fm(r.lc.t1,1)} және ${fm(r.lc.t2,1)} кВт·сағ (бір адамға ${r.lth[0]} және ${r.lth[1]} × ${r.N} × ${r.D} ÷ 30).</p>
+<h3 style="margin:14px 0 8px">CO₂</h3><p style="margin:0">${fm(r.E)} кВт·сағ × 0,603 = <b>${fm(r.co2)} кг</b></p>
+<h3 style="margin:14px 0 8px">Су</h3><p style="margin:0">${fm(r.W,2)} м³ × 158,25 ₸ = <b>${fm(r.wc)} ₸</b></p>
+<p class="note">158,25 = су 111,05 + су бұру 47,20. Кезеңдегі жасыл көлем: ${r.wth[0]} л × ${r.N} × ${r.D} = ${fm(r.gW,2)} м³.</p>
+<h3 style="margin:14px 0 8px">Барлығы төлеуге</h3><p style="margin:0">Жарық ${fm(r.lc.sum)} ₸ + су ${fm(r.wc)} ₸ = <b style="font-size:22px">${fm(r.total)} ₸</b></p>`;
+}
+
+function num(id){const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)?v:NaN}
+function read(){st.e=num('e');st.w=num('w');st.d=num('d');st.oe=num('oe');st.ow=num('ow');st.od=num('od')}
+
+function run(){
+  read();
+  if(!(st.e>=0&&st.w>=0&&st.d>=1)){$('err').textContent='Жарықты, суды және кезеңді енгізіңіз (кемінде 1 күн).';return}
+  let o=null;
+  if(st.old){
+    if(st.oe>=0&&st.ow>=0&&st.od>=1)o={E:st.oe,W:st.ow,D:st.od};
+    else if(!isNaN(st.oe)||!isNaN(st.ow)){$('err').textContent='Ескі түбіртекті толық толтырыңыз немесе жасырыңыз.';return}
+  }
+  $('err').textContent='';
+  last={r:calc(st.e,st.w,st.n,st.d,st.s),o};
+  dirty=false;$('res').classList.remove('stale');
+  render();
+}
+
+function changed(){if(last&&!dirty){dirty=true;$('res').classList.add('stale')}}
+
+function sync(){
+  $('n').textContent=st.n;
+  $('s-el').setAttribute('aria-pressed',st.s==='el');$('s-gas').setAttribute('aria-pressed',st.s==='gas');
+  $('ws1').setAttribute('aria-pressed',ws==1);$('ws2').setAttribute('aria-pressed',ws==2);
+  $('old').hidden=!st.old;$('toggleOld').setAttribute('aria-expanded',st.old);
+  $('toggleOld').textContent=st.old?'− Ескі түбіртекті жасыру':'+ Ескі түбіртекті енгізу';
+  const w=WTH[ws];
+  $('normT').innerHTML=[['Жарық, электр плитасы, кВт·сағ, адамға айына',LTH.el],['Жарық, газ плитасы, кВт·сағ, адамға айына',LTH.gas],['Су, л, адамға тәулігіне',w]]
+    .map(([n,t])=>`<tr><td>${n}</td><td class="n">${t[0]} дейін</td><td class="n">${t[0]+1}–${t[1]}</td><td class="n">${t[1]} астам</td></tr>`).join('');
+}
+
+['e','w','d'].forEach(k=>{$(k).value=isNaN(st[k])?'':st[k]});
+['oe','ow','od'].forEach(k=>{$(k).value=st[k]==null||isNaN(st[k])?'':st[k]});
+document.querySelectorAll('input[type=number]').forEach(i=>i.addEventListener('input',changed));
+$('nm').onclick=()=>{if(st.n>1){st.n--;sync();changed()}};
+$('np').onclick=()=>{if(st.n<20){st.n++;sync();changed()}};
+$('s-el').onclick=()=>{st.s='el';sync();changed()};
+$('s-gas').onclick=()=>{st.s='gas';sync();changed()};
+$('ws1').onclick=()=>{ws=1;ls.set('gc_wset',1);sync();changed()};
+$('ws2').onclick=()=>{ws=2;ls.set('gc_wset',2);sync();changed()};
+$('toggleOld').onclick=()=>{
+  st.old=!st.old;
+  const m=ls.get('gc_prev',null);
+  if(st.old&&m&&!$('oe').value&&!$('ow').value){$('oe').value=m.e;$('ow').value=m.w;$('od').value=m.d;$('memNote').hidden=false}
+  sync();changed();
+};
+$('calc').onclick=run;
+
+const hist=()=>ls.get('gc_hist',[]);
+function drawHist(){
+  const h=hist();
+  $('hist').innerHTML=h.length?h.map((x,i)=>`<li><span>${esc(x.date)} · ${esc(x.fio||'аты жоқ')}<br><span class="note">${fm(x.e)} кВт·сағ, ${fm(x.w,1)} м³, ${x.n} адам, ${x.d} күн · ${esc(x.zl)} / ${esc(x.zw)}</span></span><span style="text-align:right"><b>${fm(x.total)} ₸</b><br><button type="button" data-i="${i}">Жою</button></span></li>`).join(''):'<li class="note">Әзірге сақталған есептеулер жоқ.</li>';
+}
+$('hist').onclick=e=>{const i=e.target.dataset?.i;if(i==null)return;const h=hist();h.splice(+i,1);ls.set('gc_hist',h);drawHist()};
+$('saveRep').onclick=()=>{
+  if(!last||dirty){$('repMsg').textContent='Алдымен «Есептеу» батырмасын басыңыз.';return}
+  const r=last.r,h=hist();
+  h.unshift({fio:$('fio').value.trim(),date:$('dt').value||today(),e:r.E,w:r.W,n:r.N,d:r.D,total:r.total,zl:ZN[r.lz].split(' ')[0],zw:ZN[r.wz].split(' ')[0]});
+  ls.set('gc_fio',$('fio').value.trim());
+  $('repMsg').textContent=ls.set('gc_hist',h)?'Есептеу сақталды.':'Сақтау мүмкін болмады: браузер жадқа рұқсат бермейді.';
+  drawHist();
+};
+$('copyRep').onclick=async()=>{
+  const t=hist().map(x=>`${x.date}\t${x.fio}\tжарық ${x.e} кВт·сағ (${x.zl})\tсу ${x.w} м³ (${x.zw})\t${x.n} адам\t${x.d} күн\t${Math.round(x.total)} ₸`).join('\n');
+  try{await navigator.clipboard.writeText(t||'Есептеулер жоқ');$('repMsg').textContent='Тізім көшірілді.'}catch(e){$('repMsg').textContent='Браузер көшіруге рұқсат бермеді.'}
+};
+let dl=null;
+const XURL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const loadX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src=XURL;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+const inClaude=!!(window.claude&&window.claude.use);
+if(inClaude)window.claude.use('downloads').then(d=>{if(!d)return;dl=d;$('dlRep').hidden=false;loadX().catch(()=>{})}).catch(()=>{});
+else $('dlRep').hidden=false;
+$('dlRep').onclick=async()=>{
+  const h=hist();
+  if(!h.length){$('repMsg').textContent='Әзірге сақталған есептеулер жоқ.';return}
+  try{
+    await loadX();
+    const rows=[['Күні','Аты-жөні','Жарық, кВт·сағ','Жарық аймағы','Су, м³','Су аймағы','Үйде тұрады','Күн','Сома, ₸']]
+      .concat(h.map(x=>[x.date,x.fio||'',x.e,x.zl,x.w,x.zw,x.n,x.d,Math.round(x.total)]));
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=[12,28,12,12,10,12,12,8,12].map(w=>({wch:w}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Есеп');
+    const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+    const name='Green Calculator — есеп '+today()+'.xlsx';
+    if(dl){await dl.save({filename:name,data:new Uint8Array(buf)});$('repMsg').textContent='Файл сақталды.'}
+    else{
+      const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(u),10000);
+      $('repMsg').textContent='Файл жүктелуде.';
+    }
+  }catch(e){
+    const c=e&&e.code;
+    $('repMsg').textContent=c==='declined'?'Жүктеу тоқтатылды.':c==='rate_limited'?'Сәл күтіп, қайта басыңыз.':c==='host_unavailable'?'Бұл қолданба файлдарды сақтай алмайды. Бетті браузерде ашыңыз.':'Файлды жүктеу мүмкін болмады.';
+  }
+};
+$('fio').value=ls.get('gc_fio','');$('dt').value=today();
+
+sync();drawHist();
+}
+</script>
+</body>
+</html>
