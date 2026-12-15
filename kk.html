@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f4535">
 <title>Green Calculator</title>
 <meta name="claude:search" content="Электр энергиясы мен суға арналған коммуналдық шығындардың мобильді калькуляторы, қазақ тіліндегі нұсқа: түбіртектегі сандарды, тұрғындар санын және плита түрін енгізіп, тұтыну аймағын (жасыл, сары, қызыл), теңгедегі соманы және үнемдеу мүмкіндігін көресіз. Бұрынғы түбіртекпен салыстыруға, CO₂ шығарындысын көруге және есептеулерді Excel есебіне сақтауға болады.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6b4f'/%3E%3Cpath d='M32 7C25 18 13 29 13 41a19 19 0 0 0 38 0C51 29 39 18 32 7z' fill='%23f2f6ee'/%3E%3Cpath d='M30 22h10l-5 10h8L28 54l4-15h-9z' fill='%232f6b4f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#e6eee2,#101914);--card:light-dark(#f2f6ee,#17231c);--well:light-dark(#e9f0e5,#1d2b23);--ink:light-dark(#24332b,#e3ece5);--mute:light-dark(#5b6c62,#9aaca1);
---line:light-dark(#cbd9cb,#2b3c32);--deep:light-dark(#2f6b4f,#1f4535);--on:#f2f6ee;--acc:light-dark(#2f6b4f,#7cc39c);--honey:#f2c14e;
---g:#4f9a6e;--y:#f2c14e;--r:#e07a6a;--gs:light-dark(#d9ecdc,#183526);--ys:light-dark(#f9edc6,#3a3015);--rs:light-dark(#f7ddd6,#3d2019)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--btn:#34785a;
+--bg:#101914;--card:#17231c;--well:#1d2b23;--ink:#e3ece5;--mute:#b0c1b6;
+--line:#2b3c32;--deep:#1f4535;--on:#f2f6ee;--acc:#7cc39c;--honey:#f2c14e;
+--g:#4f9a6e;--y:#f2c14e;--r:#e07a6a;--gs:#183526;--ys:#3a3015;--rs:#3d2019}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -25,7 +25,7 @@ h1{font-size:36px;line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing
 .top{display:flex;justify-content:flex-end;margin:-10px 0 8px}
 .lang{color:var(--on);font-size:14px;font-weight:600;text-decoration:none;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;border:1.5px solid #f2f6ee66;border-radius:99px}
 .lang:hover{background:#f2f6ee1f}
-header p{margin:0;color:light-dark(#d3e6d9,#b9d3c3);font-size:15px;max-width:40ch}
+header p{margin:0;color:#b9d3c3;font-size:15px;max-width:40ch}
 main{padding:0 16px 48px;margin-top:-40px;position:relative}
 section,details{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
 h2{font-size:20px;margin:0 0 16px;line-height:1.2;font-weight:700}
@@ -35,39 +35,39 @@ label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px;font-weig
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 input[type=number],input[type=text],input[type=date]{width:100%;font:inherit;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--well);color:var(--ink);min-height:50px;caret-color:var(--acc);transition:border-color .15s}
 input[type=text],input[type=date]{font-size:17px;font-weight:500}
-input:hover{border-color:light-dark(#a9bfab,#3d5546)}
-input:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px light-dark(#2f6b4f33,#7cc39c40)}
+input:hover{border-color:#3d5546}
+input:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px #7cc39c40}
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .row{row-gap:0}.row .f{display:grid;grid-row:span 3;grid-template-rows:subgrid}.row label{align-self:end}
 .u{font-size:13px;color:var(--mute);margin-top:4px}
 .step{display:flex;align-items:center;gap:8px;background:var(--well);border:1.5px solid var(--line);border-radius:12px;padding:3px;justify-content:space-between}
 .step button{width:44px;height:44px;border-radius:9px;font-size:22px;padding:0;border:0;background:var(--card)}
 .step output{font-size:22px;font-weight:700;min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
-button{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--well);color:var(--ink);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
-button:hover{border-color:light-dark(#a9bfab,#3d5546)}
+button{touch-action:manipulation;font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--well);color:var(--ink);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+button:hover{border-color:#3d5546}
 button:active{transform:scale(.98)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--well);border:1.5px solid var(--line);padding:3px;border-radius:13px}
 .seg button{border:0;background:transparent;color:var(--mute)}
-.seg button[aria-pressed=true]{background:var(--deep);color:var(--on)}
-.main{position:sticky;bottom:12px;width:100%;background:var(--deep);color:var(--on);border:0;font-size:18px;font-weight:700;min-height:56px;border-radius:14px;box-shadow:0 0 0 3px var(--card),0 0 0 4.5px var(--deep),0 8px 20px light-dark(#2f6b4f40,#0008)}
-.main:hover{background:light-dark(#285d44,#24503e)}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--on)}
+.main{width:100%;background:var(--btn);color:var(--on);border:0;font-size:18px;font-weight:700;min-height:56px;border-radius:14px;box-shadow:0 0 0 3px var(--card),0 0 0 4.5px var(--btn)}
+.main:hover{background:#2d6a4f}
 .link{border:0;background:none;color:var(--acc);padding:8px 0;min-height:44px}
 #old{border-top:2px dashed var(--line);padding-top:16px;margin-top:4px}
-#hint{display:none;background:var(--ys);border:1.5px solid light-dark(#e8d18a,#5a4a1f);color:var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:600}
+#hint{display:none;background:var(--ys);border:1.5px solid #5a4a1f;color:var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:600}
 #res.stale>*:not(#hint){opacity:.35;filter:grayscale(.6)}
 #res.stale #hint{display:block}
 .big{font-size:44px;font-weight:800;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .sub{color:var(--mute);font-size:15px}
 .save{background:var(--deep);color:var(--on);border-color:var(--deep);position:relative}
 .save::after{content:"";position:absolute;inset:7px;border:1.5px dashed #f2c14e88;border-radius:12px;pointer-events:none}
-.save .sub{color:light-dark(#d3e6d9,#b9d3c3)}
-.save.worse{background:light-dark(#9a4a3d,#5a2a22);border-color:light-dark(#9a4a3d,#5a2a22)}
+.save .sub{color:#b9d3c3}
+.save.worse{background:#5a2a22;border-color:#5a2a22}
 .cmp{display:grid;gap:16px;margin-top:18px}
 .bars{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
 .bar{height:14px;border-radius:7px;background:#ffffff26}
 .bar i{display:block;height:100%;border-radius:7px;background:var(--honey)}
 .pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:14px;font-weight:700}
-.z-g{background:var(--gs);color:light-dark(#2c6b47,#8fd6ab)}.z-y{background:var(--ys);color:light-dark(#80600f,#f3cf6b)}.z-r{background:var(--rs);color:light-dark(#9a3f31,#f2a193)}
+.z-g{background:var(--gs);color:#8fd6ab}.z-y{background:var(--ys);color:#f3cf6b}.z-r{background:var(--rs);color:#f2a193}
 .st{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .dot{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:0 0 0 3px var(--card),0 0 0 4.5px currentColor}
 .sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:8px}
@@ -119,7 +119,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 32px}
 <h2 id="h-in">Сіздің түбіртегіңіз</h2>
 <div class="row">
 <div class="f"><label for="e">Электр энергиясы</label><input id="e" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·сағ<span data-per="d">, кезең ішінде</span></div></div>
-<div class="f"><label for="w">Су</label><input id="w" type="number" inputmode="decimal" min="0" step="any"><div class="u">м³<span data-per="d">, кезең ішінде</span>, суық + ыстық</div></div>
+<div class="f"><label for="w">Су</label><input id="w" type="number" inputmode="decimal" min="0" step="any"><div class="u">м³<span data-per="d">, кезең ішінде</span></div></div>
 </div>
 <div class="row">
 <div class="f"><label for="d">Кезең</label><input id="d" type="number" inputmode="numeric" min="1" step="1"><div class="u">күн</div></div>
@@ -322,14 +322,19 @@ $('toggleOld').onclick=()=>{
   if(st.old&&m&&!$('oe').value&&!$('ow').value){$('oe').value=m.e;$('ow').value=m.w;$('od').value=m.d;$('memNote').hidden=false;per()}
   sync();changed();
 };
-$('calc').onclick=run;
+$('calc').onclick=()=>{
+  run();
+  if(!last||dirty||$('err').textContent)return;
+  if(document.activeElement)document.activeElement.blur();
+  $('res').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+};
 
 const hist=()=>ls.get('gc_hist',[]);
 function drawHist(){
   const h=hist();
   $('hist').innerHTML=h.length?h.map((x,i)=>`<li><span>${esc(x.date)} · ${esc(x.fio||'аты жоқ')}<br><span class="note">${fm(x.e)} кВт·сағ, ${fm(x.w,1)} м³, ${x.n} адам, ${x.d} күн · ${esc(x.zl)} / ${esc(x.zw)}</span></span><span style="text-align:right"><b>${fm(x.total)} ₸</b><br><button type="button" data-i="${i}">Жою</button></span></li>`).join(''):'<li class="note">Әзірге сақталған есептеулер жоқ.</li>';
 }
-$('hist').onclick=e=>{const i=e.target.dataset?.i;if(i==null)return;const h=hist();h.splice(+i,1);ls.set('gc_hist',h);drawHist()};
+$('hist').onclick=e=>{const i=e.target.getAttribute('data-i');if(i==null)return;const h=hist();h.splice(+i,1);ls.set('gc_hist',h);drawHist()};
 $('saveRep').onclick=()=>{
   if(!last||dirty){$('repMsg').textContent='Алдымен «Есептеу» батырмасын басыңыз.';return}
   const r=last.r,h=hist();
