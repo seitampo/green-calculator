@@ -118,8 +118,8 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 32px}
 <section aria-labelledby="h-in">
 <h2 id="h-in">Сіздің түбіртегіңіз</h2>
 <div class="row">
-<div class="f"><label for="e">Электр энергиясы</label><input id="e" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·сағ</div></div>
-<div class="f"><label for="w">Су</label><input id="w" type="number" inputmode="decimal" min="0" step="any"><div class="u">м³, суық + ыстық</div></div>
+<div class="f"><label for="e">Электр энергиясы</label><input id="e" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·сағ<span data-per="d">, кезең ішінде</span></div></div>
+<div class="f"><label for="w">Су</label><input id="w" type="number" inputmode="decimal" min="0" step="any"><div class="u">м³<span data-per="d">, кезең ішінде</span>, суық + ыстық</div></div>
 </div>
 <div class="row">
 <div class="f"><label for="d">Кезең</label><input id="d" type="number" inputmode="numeric" min="1" step="1"><div class="u">күн</div></div>
@@ -130,8 +130,8 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 32px}
 <button id="toggleOld" class="link" type="button" aria-expanded="false">+ Ескі түбіртекті енгізу</button>
 <div id="old" hidden>
 <div class="row">
-<div class="f"><label for="oe">Электр энергиясы, бұрын</label><input id="oe" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·сағ</div></div>
-<div class="f"><label for="ow">Су, бұрын</label><input id="ow" type="number" inputmode="decimal" min="0" step="any"><div class="u">м³</div></div>
+<div class="f"><label for="oe">Электр энергиясы, бұрын</label><input id="oe" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·сағ<span data-per="od">, кезең ішінде</span></div></div>
+<div class="f"><label for="ow">Су, бұрын</label><input id="ow" type="number" inputmode="decimal" min="0" step="any"><div class="u">м³<span data-per="od">, кезең ішінде</span></div></div>
 </div>
 <div class="f" style="max-width:50%"><label for="od">Кезең, бұрын</label><input id="od" type="number" inputmode="numeric" min="1" step="1"><div class="u">күн</div></div>
 <p id="memNote" class="note" hidden>Сақталған түбіртек қойылды.</p>
@@ -306,6 +306,9 @@ function sync(){
 
 ['e','w','d'].forEach(k=>{$(k).value=isNaN(st[k])?'':st[k]});
 ['oe','ow','od'].forEach(k=>{$(k).value=st[k]==null||isNaN(st[k])?'':st[k]});
+function per(){document.querySelectorAll('[data-per]').forEach(x=>{const n=num(x.dataset.per);x.textContent=n>=1?`, ${fm(n)} күн ішінде`:', кезең ішінде'})}
+per();
+document.querySelectorAll('input[type=number]').forEach(i=>i.addEventListener('input',per));
 document.querySelectorAll('input[type=number]').forEach(i=>i.addEventListener('input',changed));
 $('nm').onclick=()=>{if(st.n>1){st.n--;sync();changed()}};
 $('np').onclick=()=>{if(st.n<20){st.n++;sync();changed()}};
@@ -316,7 +319,7 @@ $('ws2').onclick=()=>{ws=2;ls.set('gc_wset',2);sync();changed()};
 $('toggleOld').onclick=()=>{
   st.old=!st.old;
   const m=ls.get('gc_prev',null);
-  if(st.old&&m&&!$('oe').value&&!$('ow').value){$('oe').value=m.e;$('ow').value=m.w;$('od').value=m.d;$('memNote').hidden=false}
+  if(st.old&&m&&!$('oe').value&&!$('ow').value){$('oe').value=m.e;$('ow').value=m.w;$('od').value=m.d;$('memNote').hidden=false;per()}
   sync();changed();
 };
 $('calc').onclick=run;

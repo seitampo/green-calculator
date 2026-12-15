@@ -118,8 +118,8 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 32px}
 <section aria-labelledby="h-in">
 <h2 id="h-in">Ваша квитанция</h2>
 <div class="row">
-<div class="f"><label for="e">Электроэнергия</label><input id="e" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·ч</div></div>
-<div class="f"><label for="w">Вода</label><input id="w" type="number" inputmode="decimal" min="0" step="any"><div class="u">м³, холодная + горячая</div></div>
+<div class="f"><label for="e">Электроэнергия</label><input id="e" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·ч<span data-per="d"> за период</span></div></div>
+<div class="f"><label for="w">Вода</label><input id="w" type="number" inputmode="decimal" min="0" step="any"><div class="u">м³<span data-per="d"> за период</span>, холодная + горячая</div></div>
 </div>
 <div class="row">
 <div class="f"><label for="d">Период</label><input id="d" type="number" inputmode="numeric" min="1" step="1"><div class="u">дней</div></div>
@@ -130,8 +130,8 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 32px}
 <button id="toggleOld" class="link" type="button" aria-expanded="false">+ Ввести старую квитанцию</button>
 <div id="old" hidden>
 <div class="row">
-<div class="f"><label for="oe">Электроэнергия, было</label><input id="oe" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·ч</div></div>
-<div class="f"><label for="ow">Вода, было</label><input id="ow" type="number" inputmode="decimal" min="0" step="any"><div class="u">м³</div></div>
+<div class="f"><label for="oe">Электроэнергия, было</label><input id="oe" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·ч<span data-per="od"> за период</span></div></div>
+<div class="f"><label for="ow">Вода, было</label><input id="ow" type="number" inputmode="decimal" min="0" step="any"><div class="u">м³<span data-per="od"> за период</span></div></div>
 </div>
 <div class="f" style="max-width:50%"><label for="od">Период, было</label><input id="od" type="number" inputmode="numeric" min="1" step="1"><div class="u">дней</div></div>
 <p id="memNote" class="note" hidden>Подставлена запомненная квитанция.</p>
@@ -306,6 +306,10 @@ function sync(){
 
 ['e','w','d'].forEach(k=>{$(k).value=isNaN(st[k])?'':st[k]});
 ['oe','ow','od'].forEach(k=>{$(k).value=st[k]==null||isNaN(st[k])?'':st[k]});
+const dayW=n=>n%10===1&&n%100!==11?'день':n%10>=2&&n%10<=4&&(n%100<10||n%100>20)?'дня':'дней';
+function per(){document.querySelectorAll('[data-per]').forEach(x=>{const n=num(x.dataset.per);x.textContent=n>=1?` за ${fm(n)} ${dayW(n)}`:' за период'})}
+per();
+document.querySelectorAll('input[type=number]').forEach(i=>i.addEventListener('input',per));
 document.querySelectorAll('input[type=number]').forEach(i=>i.addEventListener('input',changed));
 $('nm').onclick=()=>{if(st.n>1){st.n--;sync();changed()}};
 $('np').onclick=()=>{if(st.n<20){st.n++;sync();changed()}};
@@ -316,7 +320,7 @@ $('ws2').onclick=()=>{ws=2;ls.set('gc_wset',2);sync();changed()};
 $('toggleOld').onclick=()=>{
   st.old=!st.old;
   const m=ls.get('gc_prev',null);
-  if(st.old&&m&&!$('oe').value&&!$('ow').value){$('oe').value=m.e;$('ow').value=m.w;$('od').value=m.d;$('memNote').hidden=false}
+  if(st.old&&m&&!$('oe').value&&!$('ow').value){$('oe').value=m.e;$('ow').value=m.w;$('od').value=m.d;$('memNote').hidden=false;per()}
   sync();changed();
 };
 $('calc').onclick=run;
