@@ -2,13 +2,19 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>
+window.onerror=function(m,u,l,c){
+  if(window.gcReady)return;
+  var t='Кнопки не запустились. Пришлите скриншот: '+m+' ('+l+':'+c+')';
+  function show(){var b=document.getElementById('boot');if(b){b.textContent=t;b.style.display='block'}}
+  if(document.getElementById('boot'))show();else document.addEventListener('DOMContentLoaded',show);
+};
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f4535">
 <title>Green Calculator</title>
 <meta name="claude:search" content="Мобильный калькулятор коммунальных расходов на электроэнергию и воду: вводишь цифры из квитанции, число жильцов и тип плиты, и видишь зону потребления (зелёная, жёлтая, красная), сумму в тенге и возможную экономию. Можно сравнить с прошлой квитанцией «было / стало», посмотреть выбросы CO₂ и сохранить расчёты для отчёта. Тарифы Павлодара, похоже на приложение-калькулятор ЖКХ.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6b4f'/%3E%3Cpath d='M32 7C25 18 13 29 13 41a19 19 0 0 0 38 0C51 29 39 18 32 7z' fill='%23f2f6ee'/%3E%3Cpath d='M30 22h10l-5 10h8L28 54l4-15h-9z' fill='%232f6b4f'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:dark;--btn:#34785a;
 --bg:#101914;--card:#17231c;--well:#1d2b23;--ink:#e3ece5;--mute:#b0c1b6;
@@ -101,6 +107,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .note{font-size:13px;color:var(--mute)}
 a{color:var(--acc);text-underline-offset:3px}
 footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 32px}
+.boot{background:#f2c14e;color:#24332b;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-weight:600;overflow-wrap:anywhere}
 .sum b{white-space:nowrap}
 @media(max-width:420px){.sum b{font-size:22px}.seg button{padding-inline:4px}#normT td.n{white-space:normal}.scroll th{font-size:13px}.scroll td,.scroll th{padding-inline:4px}}
 @media(prefers-reduced-motion:no-preference){#res>*{transition:opacity .2s}}
@@ -115,6 +122,8 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 32px}
 </div></header>
 
 <main>
+<div id="boot" class="boot" style="display:none" role="alert"></div>
+<noscript><div class="boot">Здесь отключён JavaScript, поэтому кнопки не работают. Откройте green-calculator-ten.vercel.app в Safari или Chrome.</div></noscript>
 <section aria-labelledby="h-in">
 <h2 id="h-in">Ваша квитанция</h2>
 <div class="row">
@@ -182,7 +191,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 32px}
 <footer>Все данные остаются только на этом телефоне, на сервер ничего не отправляется.</footer>
 
 <script>
-{
+(function(){
 const T={e1el:23.7568,e1gas:24.3252,e2:31.61,e3:39.5215,w:111.05,sew:47.20},WP=T.w+T.sew,CO2=0.611;
 const LTH={el:[110,180],gas:[90,150]},WTH={1:[100,170],2:[200,300]};
 const $=id=>document.getElementById(id);
@@ -381,7 +390,9 @@ $('dlRep').onclick=async()=>{
 $('fio').value=ls.get('gc_fio','');$('dt').value=today();
 
 sync();drawHist();
-}
+window.gcReady=true;
+const ft=document.createElement('link');ft.rel='stylesheet';ft.href='https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap';document.head.appendChild(ft);
+})();
 </script>
 </body>
 </html>
