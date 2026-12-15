@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Green Calculator</title>
-<meta name="claude:search" content="Мобильный калькулятор коммунальных расходов на свет и воду: вводишь цифры из квитанции, число жильцов и тип плиты, и видишь зону потребления (зелёная, жёлтая, красная), сумму в тенге и возможную экономию. Можно сравнить с прошлой квитанцией «было / стало», посмотреть выбросы CO₂ и сохранить расчёты для отчёта. Тарифы Павлодара, похоже на приложение-калькулятор ЖКХ.">
+<meta name="claude:search" content="Мобильный калькулятор коммунальных расходов на электроэнергию и воду: вводишь цифры из квитанции, число жильцов и тип плиты, и видишь зону потребления (зелёная, жёлтая, красная), сумму в тенге и возможную экономию. Можно сравнить с прошлой квитанцией «было / стало», посмотреть выбросы CO₂ и сохранить расчёты для отчёта. Тарифы Павлодара, похоже на приложение-калькулятор ЖКХ.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6b4f'/%3E%3Cpath d='M32 7C25 18 13 29 13 41a19 19 0 0 0 38 0C51 29 39 18 32 7z' fill='%23f2f6ee'/%3E%3Cpath d='M30 22h10l-5 10h8L28 54l4-15h-9z' fill='%232f6b4f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -38,6 +38,7 @@ input[type=text],input[type=date]{font-size:17px;font-weight:500}
 input:hover{border-color:light-dark(#a9bfab,#3d5546)}
 input:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px light-dark(#2f6b4f33,#7cc39c40)}
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{row-gap:0}.row .f{display:grid;grid-row:span 3;grid-template-rows:subgrid}.row label{align-self:end}
 .u{font-size:13px;color:var(--mute);margin-top:4px}
 .step{display:flex;align-items:center;gap:8px;background:var(--well);border:1.5px solid var(--line);border-radius:12px;padding:3px;justify-content:space-between}
 .step button{width:44px;height:44px;border-radius:9px;font-size:22px;padding:0;border:0;background:var(--card)}
@@ -100,6 +101,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .note{font-size:13px;color:var(--mute)}
 a{color:var(--acc);text-underline-offset:3px}
 footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 32px}
+.sum b{white-space:nowrap}
+@media(max-width:420px){.sum b{font-size:22px}.seg button{padding-inline:4px}#normT td.n{white-space:normal}.scroll th{font-size:13px}.scroll td,.scroll th{padding-inline:4px}}
 @media(prefers-reduced-motion:no-preference){#res>*{transition:opacity .2s}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -108,14 +111,14 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 32px}
 <header><div>
 <nav class="top"><a class="lang" href="kk.html" hreflang="kk" lang="kk">Қазақша</a></nav>
 <h1>Green Calculator</h1>
-<p>Посчитайте расходы на свет и воду по квитанции и узнайте, где можно сэкономить.</p>
+<p>Посчитайте расходы на электроэнергию и воду по квитанции и узнайте, где можно сэкономить.</p>
 </div></header>
 
 <main>
 <section aria-labelledby="h-in">
 <h2 id="h-in">Ваша квитанция</h2>
 <div class="row">
-<div class="f"><label for="e">Свет</label><input id="e" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·ч</div></div>
+<div class="f"><label for="e">Электроэнергия</label><input id="e" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·ч</div></div>
 <div class="f"><label for="w">Вода</label><input id="w" type="number" inputmode="decimal" min="0" step="any"><div class="u">м³, холодная + горячая</div></div>
 </div>
 <div class="row">
@@ -127,7 +130,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 32px}
 <button id="toggleOld" class="link" type="button" aria-expanded="false">+ Ввести старую квитанцию</button>
 <div id="old" hidden>
 <div class="row">
-<div class="f"><label for="oe">Свет, было</label><input id="oe" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·ч</div></div>
+<div class="f"><label for="oe">Электроэнергия, было</label><input id="oe" type="number" inputmode="decimal" min="0" step="any"><div class="u">кВт·ч</div></div>
 <div class="f"><label for="ow">Вода, было</label><input id="ow" type="number" inputmode="decimal" min="0" step="any"><div class="u">м³</div></div>
 </div>
 <div class="f" style="max-width:50%"><label for="od">Период, было</label><input id="od" type="number" inputmode="numeric" min="1" step="1"><div class="u">дней</div></div>
@@ -156,31 +159,31 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 32px}
 <tbody id="normT"></tbody></table></div>
 <h3 style="margin:16px 0 6px">Откуда взяты пороги</h3>
 <ul style="margin:0 0 12px;padding-left:20px;font-size:15px">
-<li style="margin-bottom:8px"><b>Свет, 110 / 180 и 90 / 150 кВт·ч.</b> Это официальные границы ступеней тарифа «Павлодарэнергосбыта» на человека в месяц (для домов с электроплитой и без неё). Зелёная зона совпадает с 1-й, самой дешёвой ступенью, красная с 3-й, самой дорогой.</li>
+<li style="margin-bottom:8px"><b>Электроэнергия, 110 / 180 и 90 / 150 кВт·ч.</b> Это официальные границы ступеней тарифа «Павлодарэнергосбыта» на человека в месяц (для домов с электроплитой и без неё). Зелёная зона совпадает с 1-й, самой дешёвой ступенью, красная с 3-й, самой дорогой.</li>
 <li style="margin-bottom:8px"><b>Вода, 100 л — граница зелёной зоны.</b> По ООН человеку нужно 50–100 л в сутки, 100 л — верхняя граница нормы. Столько же давала 1-я ступень прежнего тарифа Павлодара: 3 м³ в месяц = 3000 л ÷ 30 = 100 л в сутки.</li>
 <li style="margin-bottom:8px"><b>Вода, 170 л — граница красной зоны.</b> 2-я ступень прежнего тарифа Павлодара: 5 м³ в месяц = 5000 л ÷ 30 ≈ 167 л в сутки, округлено до 170.</li>
 <li><b>Вода, 200 / 300 л.</b> Пороги из первой версии калькулятора (Delphi), оставлены для сравнения.</li>
 </ul>
-<p class="note">Официальных ступеней по воде сейчас нет: ступенчатый тариф в Павлодаре отменён в сентябре 2025 (<a href="https://pavon.kz/post/view/91431">Павлодар-онлайн</a>). Прежний тариф: <a href="https://inbusiness.kz/ru/last/chem-bolshe-tem-dorozhe-novye-tarify-na-voduvvodyat-v-pavlodare">Inbusiness.kz</a>.</p>
+<p class="note">Официальных ступеней по воде сейчас нет: ступенчатый тариф в Павлодаре отменён в сентябре 2025 (<a target="_blank" rel="noopener" href="https://pavon.kz/post/view/91431">Павлодар-онлайн</a>). Прежний тариф: <a target="_blank" rel="noopener" href="https://inbusiness.kz/ru/last/chem-bolshe-tem-dorozhe-novye-tarify-na-vodu-vvodyat-v-pavlodare">Inbusiness.kz</a>.</p>
 <div class="scroll"><table>
 <thead><tr><th>Тариф (Павлодар, с НДС)</th><th class="n">Ставка</th></tr></thead>
 <tbody>
-<tr><td>Свет, 1 ступень, дом с электроплитой</td><td class="n">23,7568 ₸/кВт·ч</td></tr>
-<tr><td>Свет, 1 ступень, дом без электроплиты</td><td class="n">24,3252 ₸/кВт·ч</td></tr>
-<tr><td>Свет, 2 ступень</td><td class="n">31,61 ₸/кВт·ч</td></tr>
-<tr><td>Свет, 3 ступень</td><td class="n">39,5215 ₸/кВт·ч</td></tr>
+<tr><td>Электроэнергия, 1 ступень, дом с электроплитой</td><td class="n">23,7568 ₸/кВт·ч</td></tr>
+<tr><td>Электроэнергия, 1 ступень, дом без электроплиты</td><td class="n">24,3252 ₸/кВт·ч</td></tr>
+<tr><td>Электроэнергия, 2 ступень</td><td class="n">31,61 ₸/кВт·ч</td></tr>
+<tr><td>Электроэнергия, 3 ступень</td><td class="n">39,5215 ₸/кВт·ч</td></tr>
 <tr><td>Холодная вода (временный тариф с ноября 2026)</td><td class="n">111,05 ₸/м³</td></tr>
 <tr><td>Водоотведение (временный тариф с ноября 2026)</td><td class="n">47,20 ₸/м³</td></tr>
-<tr><td>Выбросы CO₂ от электричества</td><td class="n">0,603 кг/кВт·ч</td></tr>
+<tr><td>Выбросы CO₂ от электричества</td><td class="n">0,611 кг/кВт·ч</td></tr>
 </tbody></table></div>
-<p class="note">Тарифы по свету действуют с 1 октября 2026. Тарифы меняются несколько раз в год, их надо обновлять. Источники: <a href="https://pavlodarenergo.kz/ru/pavlodarenergosbyt/tarifs.html">Павлодарэнергосбыт</a>, <a href="https://informburo.kz/stati/kommunalka-podorozala-na-142-za-god-skolko-teperplatiat-kazaxstancy">Informburo</a>, <a href="https://www.un.org/en/node/119109">ООН</a>, <a href="https://www.lowcarbonpower.org/region/Kazakhstan">Low-Carbon Power</a>.</p>
+<p class="note">Тарифы по электроэнергии действуют с 1 октября 2026. Тарифы меняются несколько раз в год, их надо обновлять. Источники: <a target="_blank" rel="noopener" href="https://pavlodarenergo.kz/ru/pavlodarenergosbyt/tarifs.html">Павлодарэнергосбыт</a>, <a target="_blank" rel="noopener" href="https://informburo.kz/stati/kommunalka-podorozala-na-142-za-god-skolko-teper-platiat-kazaxstancy">Informburo</a>, <a target="_blank" rel="noopener" href="https://www.un.org/en/node/119109">ООН</a>, <a target="_blank" rel="noopener" href="https://lowcarbonpower.org/region/Kazakhstan">Low-Carbon Power</a>.</p>
 </details>
 </main>
 <footer>Все данные остаются только на этом телефоне, на сервер ничего не отправляется.</footer>
 
 <script>
 {
-const T={e1el:23.7568,e1gas:24.3252,e2:31.61,e3:39.5215,w:111.05,sew:47.20},WP=T.w+T.sew,CO2=0.603;
+const T={e1el:23.7568,e1gas:24.3252,e2:31.61,e3:39.5215,w:111.05,sew:47.20},WP=T.w+T.sew,CO2=0.611;
 const LTH={el:[110,180],gas:[90,150]},WTH={1:[100,170],2:[200,300]};
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
@@ -221,7 +224,7 @@ function card(kind,r){
   if(z==='g')tip=L?'Вы в зелёной зоне: платите по самой дешёвой ступени. Держите этот уровень.':'Вы в зелёной зоне. Держите этот уровень.';
   else if(L){const cut=r.E-r.gE;tip=`Сократите расход на <b>${fm(cut)} кВт·ч</b> за период (${fm(cut/r.E*100)}%), чтобы попасть в зелёную зону. Это даст <b>${fm(r.lSave)} ₸</b> и минус ${fm(cut*CO2)} кг CO₂.`}
   else{const cut=r.W-r.gW;tip=`Сократите расход на <b>${fm(cut,1)} м³</b> за период (${fm(cut*1000/r.N/r.D)} л на человека в сутки), чтобы попасть в зелёную зону. Это даст <b>${fm(r.wSave)} ₸</b>.`}
-  return `<section><div class="res"><h3>${L?'Свет':'Вода'}</h3><span class="pill z-${z}">${ZN[z]}</span></div>
+  return `<section><div class="res"><h3>${L?'Электроэнергия':'Вода'}</h3><span class="pill z-${z}">${ZN[z]}</span></div>
 <div class="kv">${fm(v)} <span class="sub">${unit}</span></div>${scale(v,th,z)}
 <div class="sub">К оплате: <b>${fm(L?r.lc.sum:r.wc)} ₸</b>${L?` · CO₂ ${fm(r.co2)} кг`:''}</div>
 <div class="tip">${tip}</div></section>`;
@@ -241,7 +244,7 @@ function compare(r,o){
   const dE=oE-nE,dW=(oW-nW)*1000;
   return `<section class="save${better?'':' worse'}"><div class="sub">Было / стало, в пересчёте на 30 дней</div>
 <div class="big">${better?'−':'+'}${fm(Math.abs(diff))} ₸</div><div class="sub">${better?'в месяц сэкономлено':'в месяц потрачено больше'}: было ${fm(was)} ₸, стало ${fm(now)} ₸</div>
-<div class="cmp">${row('Свет',oE,nE,'кВт·ч',0,dE>=0?`Сэкономлено ${fm(dE)} кВт·ч и ${fm(dE*CO2)} кг CO₂`:`Больше на ${fm(-dE)} кВт·ч и ${fm(-dE*CO2)} кг CO₂`)}
+<div class="cmp">${row('Электроэнергия',oE,nE,'кВт·ч',0,dE>=0?`Сэкономлено ${fm(dE)} кВт·ч и ${fm(dE*CO2)} кг CO₂`:`Больше на ${fm(-dE)} кВт·ч и ${fm(-dE*CO2)} кг CO₂`)}
 ${row('Вода',oW,nW,'м³',1,dW>=0?`Сэкономлено ${fm(dW)} литров`:`Больше на ${fm(-dW)} литров`)}</div></section>`;
 }
 
@@ -254,21 +257,21 @@ function render(){
   h+=`<section><div class="st"><span class="dot" style="background:${ZC[worst]}"></span><h2 style="margin:0">${head}</h2></div>
 <div class="sum"><div><span class="sub">К оплате за ${fm(r.D)} дн.</span><b>${fm(r.total)} ₸</b></div>
 <div><span class="sub">Можно сэкономить</span><b style="color:${pot>0?'var(--acc)':'inherit'}">${pot>0?fm(pot)+' ₸':'0 ₸'}</b></div></div>
-<p class="note" style="margin:10px 0 0">${pot>0?'Столько даст переход в зелёную зону по свету и воде за этот период.':'Вы уже в зелёной зоне по свету и воде.'}</p>
+<p class="note" style="margin:10px 0 0">${pot>0?'Столько даст переход в зелёную зону по электроэнергии и воде за этот период.':'Вы уже в зелёной зоне по электроэнергии и воде.'}</p>
 <div class="btns" style="margin-top:12px"><button id="remember" type="button">Запомнить эту квитанцию для сравнения</button></div>
 <p id="remMsg" class="note" aria-live="polite"></p></section>`;
   h+=card('l',r)+card('w',r);
   $('out').innerHTML=h;
   $('remember').onclick=()=>{const ok=ls.set('gc_prev',{e:r.E,w:r.W,d:r.D,at:today()});$('remMsg').textContent=ok?'Запомнено. В следующий раз она подставится как «было».':'Не удалось сохранить: браузер не даёт доступ к памяти.'};
   const p=r.lc.parts.filter(x=>x[0]>0);
-  $('how').innerHTML=`<h3 style="margin-bottom:8px">Свет</h3><div class="scroll"><table><tbody>
+  $('how').innerHTML=`<h3 style="margin-bottom:8px">Электроэнергия</h3><div class="scroll"><table><tbody>
 ${p.map(x=>`<tr><td>${x[2]}</td><td class="n">${fm(x[0],1)} × ${fm(x[1],4)}</td><td class="n">${fm(x[0]*x[1])} ₸</td></tr>`).join('')}
 <tr><td><b>Итого</b></td><td></td><td class="n"><b>${fm(r.lc.sum)} ₸</b></td></tr></tbody></table></div>
 <p class="note">Пороги семьи за ${fm(r.D)} дн.: ${fm(r.lc.t1,1)} и ${fm(r.lc.t2,1)} кВт·ч (${r.lth[0]} и ${r.lth[1]} на человека × ${r.N} × ${r.D} ÷ 30).</p>
-<h3 style="margin:14px 0 8px">CO₂</h3><p style="margin:0">${fm(r.E)} кВт·ч × 0,603 = <b>${fm(r.co2)} кг</b></p>
+<h3 style="margin:14px 0 8px">CO₂</h3><p style="margin:0">${fm(r.E)} кВт·ч × 0,611 = <b>${fm(r.co2)} кг</b></p>
 <h3 style="margin:14px 0 8px">Вода</h3><p style="margin:0">${fm(r.W,2)} м³ × 158,25 ₸ = <b>${fm(r.wc)} ₸</b></p>
 <p class="note">158,25 = вода 111,05 + водоотведение 47,20. Зелёный объём за период: ${r.wth[0]} л × ${r.N} × ${r.D} = ${fm(r.gW,2)} м³.</p>
-<h3 style="margin:14px 0 8px">Всего к оплате</h3><p style="margin:0">Свет ${fm(r.lc.sum)} ₸ + вода ${fm(r.wc)} ₸ = <b style="font-size:22px">${fm(r.total)} ₸</b></p>`;
+<h3 style="margin:14px 0 8px">Всего к оплате</h3><p style="margin:0">Электроэнергия ${fm(r.lc.sum)} ₸ + вода ${fm(r.wc)} ₸ = <b style="font-size:22px">${fm(r.total)} ₸</b></p>`;
 }
 
 function num(id){const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)?v:NaN}
@@ -276,7 +279,7 @@ function read(){st.e=num('e');st.w=num('w');st.d=num('d');st.oe=num('oe');st.ow=
 
 function run(){
   read();
-  if(!(st.e>=0&&st.w>=0&&st.d>=1)){$('err').textContent='Введите свет, воду и период (не меньше 1 дня).';return}
+  if(!(st.e>=0&&st.w>=0&&st.d>=1)){$('err').textContent='Введите электроэнергию, воду и период (не меньше 1 дня).';return}
   let o=null;
   if(st.old){
     if(st.oe>=0&&st.ow>=0&&st.od>=1)o={E:st.oe,W:st.ow,D:st.od};
@@ -297,7 +300,7 @@ function sync(){
   $('old').hidden=!st.old;$('toggleOld').setAttribute('aria-expanded',st.old);
   $('toggleOld').textContent=st.old?'− Скрыть старую квитанцию':'+ Ввести старую квитанцию';
   const w=WTH[ws];
-  $('normT').innerHTML=[['Свет, электроплита, кВт·ч на чел. в месяц',LTH.el],['Свет, газовая плита, кВт·ч на чел. в месяц',LTH.gas],['Вода, л на чел. в сутки',w]]
+  $('normT').innerHTML=[['Электро&shy;энергия, электро&shy;плита, кВт·ч на чел. в месяц',LTH.el],['Электро&shy;энергия, газовая плита, кВт·ч на чел. в месяц',LTH.gas],['Вода, л на чел. в сутки',w]]
     .map(([n,t])=>`<tr><td>${n}</td><td class="n">до ${t[0]}</td><td class="n">${t[0]+1}–${t[1]}</td><td class="n">больше ${t[1]}</td></tr>`).join('');
 }
 
@@ -333,7 +336,7 @@ $('saveRep').onclick=()=>{
   drawHist();
 };
 $('copyRep').onclick=async()=>{
-  const t=hist().map(x=>`${x.date}\t${x.fio}\tсвет ${x.e} кВт·ч (${x.zl})\tвода ${x.w} м³ (${x.zw})\t${x.n} чел.\t${x.d} дн.\t${Math.round(x.total)} ₸`).join('\n');
+  const t=hist().map(x=>`${x.date}\t${x.fio}\tэлектроэнергия ${x.e} кВт·ч (${x.zl})\tвода ${x.w} м³ (${x.zw})\t${x.n} чел.\t${x.d} дн.\t${Math.round(x.total)} ₸`).join('\n');
   try{await navigator.clipboard.writeText(t||'Нет расчётов');$('repMsg').textContent='Список скопирован.'}catch(e){$('repMsg').textContent='Браузер не дал скопировать.'}
 };
 let dl=null;
@@ -347,7 +350,7 @@ $('dlRep').onclick=async()=>{
   if(!h.length){$('repMsg').textContent='Сохранённых расчётов пока нет.';return}
   try{
     await loadX();
-    const rows=[['Дата','ФИО','Свет, кВт·ч','Зона света','Вода, м³','Зона воды','Живёт дома','Дней','Сумма, ₸']]
+    const rows=[['Дата','ФИО','Электроэнергия, кВт·ч','Зона электроэнергии','Вода, м³','Зона воды','Живёт дома','Дней','Сумма, ₸']]
       .concat(h.map(x=>[x.date,x.fio||'',x.e,x.zl,x.w,x.zw,x.n,x.d,Math.round(x.total)]));
     const ws=XLSX.utils.aoa_to_sheet(rows);
     ws['!cols']=[12,28,12,12,10,12,12,8,12].map(w=>({wch:w}));
